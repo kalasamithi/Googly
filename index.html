@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,user-scalable=yes">
+<meta name="color-scheme" content="light">
+<title>Google</title>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Architects+Daughter&family=Coming+Soon&family=Covered+By+Your+Grace&family=Gloria+Hallelujah&family=Indie+Flower&family=Just+Another+Hand&family=Kalam:wght@400;700&family=Patrick+Hand&family=Roboto:wght@300;400;500;700&family=Shadows+Into+Light&family=Sue+Ellen+Francisco&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:Roboto,sans-serif}
+body,html{width:100%;height:100%;background:#000;overflow-x:hidden}
+.screen{display:none;width:100%;min-height:100dvh;flex-direction:column;background-size:cover;background-position:center;background-repeat:no-repeat}
+.screen.active{display:flex}
+#lock-screen,#menu-screen{background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-color:#000!important}
+#lock-screen.has-bg #swipe-hint-text{opacity:0}
+#secret-settings-zone{position:fixed;top:0;left:0;width:72px;height:72px;z-index:9999}
+#peek-notification{position:fixed;top:-120px;left:5%;width:90%;background:rgba(25,25,25,.96);color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:9998;transition:top .35s ease;display:flex;align-items:center;gap:12px}
+#peek-notification.show{top:20px}
+.notif-icon{width:36px;height:36px;border-radius:8px;background:#4285F4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+#lock-screen{background:#111;color:#fff;justify-content:space-between;align-items:center;padding:70px 20px 30px;user-select:none;position:relative}
+#lock-clock{font-size:76px;font-weight:300;line-height:1;text-align:center}
+#lock-date{font-size:18px;margin-top:8px;text-align:center}
+#lock-peek-zone{position:absolute;top:0;right:0;width:110px;height:110px;z-index:50}
+#swipe-up-zone{width:100%;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.home-bar{width:130px;height:5px;background:rgba(255,255,255,.85);border-radius:10px;margin-top:8px}
+#menu-screen{background:#1a1a1a;position:relative;user-select:none}
+#menu-center-swipe-zone{position:absolute;top:25%;left:10%;width:80%;height:45%;z-index:10}
+#menu-gallery-zone{position:absolute;bottom:0;left:25%;width:50%;height:100px;z-index:20}
+#gallery-screen{background:#121212;color:#fff;user-select:none;overflow-y:auto}
+.gallery-header{padding:16px;display:flex;align-items:center;justify-content:space-between;background:#1e1e1e;border-bottom:1px solid #333;position:sticky;top:0;z-index:10}
+.btn-back{background:none;border:none;color:#fff;font-size:22px;padding:4px 10px;cursor:pointer}
+.folders-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:16px}
+.folder-card{background:#1e1e1e;border-radius:12px;overflow:hidden;border:1px solid #2c2c2c}
+.folder-thumb{height:120px;background:#2b2b2b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:32px}
+.folder-info{padding:10px 12px;display:flex;justify-content:space-between;font-size:14px}
+#folder-view{display:none;flex-direction:column;flex:1}
+.photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
+.photo-item{aspect-ratio:1/1;background:#222 center/cover no-repeat;position:relative}
+#photo-viewer{display:none;position:fixed;inset:0;background:#000;z-index:500;flex-direction:column}
+.viewer-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.85);color:#fff;z-index:10;position:relative}
+#stealth-corner-trigger{position:absolute;top:0;right:0;width:84px;height:64px;z-index:30}
+.viewer-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;position:relative}
+#viewer-img,#slate-canvas{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s ease}
+#slate-canvas.unlocked{touch-action:none;cursor:move}
+#slate-canvas.locked{touch-action:manipulation;cursor:zoom-in}
+#slate-canvas.zoomed{transform:scale(1.75);cursor:zoom-out}
+#stealth-menu-popover{display:none;position:fixed;top:56px;right:12px;background:#1b1b1b;border:1px solid #383838;border-radius:12px;padding:8px;z-index:600;min-width:195px}
+#stealth-menu-popover.open{display:flex;flex-direction:column;gap:6px}
+.stealth-item{background:#262626;color:#fff;border:1px solid #3d3d3d;border-radius:8px;padding:10px 12px;font-size:13px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.stealth-item.danger{background:#5c1c18;border-color:#9e322b}
+.stealth-badge{font-size:11px;padding:2px 6px;border-radius:999px;background:#1a73e8;color:#fff}
+.stealth-badge.locked{background:#16a34a}
+#slate-edit-bar{display:none;background:rgba(18,18,18,.97);color:#fff;padding:12px 14px 16px;border-top:1px solid #333;font-size:12px}
+#slate-edit-bar.open{display:block}
+.edit-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.edit-row label{min-width:66px;color:#ccc}
+.edit-val{min-width:40px;text-align:right;color:#4ade80}
+#google-screen{background:#fff!important;color:#202124!important;color-scheme:light only;overflow-y:auto;height:auto;min-height:100dvh}
+.g-topbar{padding:12px 16px 0;background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid #ebebeb}
+.g-logo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.g-logo-sm{font-size:30px;font-weight:500;cursor:pointer;letter-spacing:-1px}
+.g-avatar{width:34px;height:34px;border-radius:50%;background:#5f6368;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.g-blue{color:#4285F4}.g-red{color:#EA4335}.g-yellow{color:#FBBC05}.g-green{color:#34A853}
+.g-search-box{width:100%;height:48px;border:1px solid #dadce0;border-radius:26px;display:flex;align-items:center;padding:0 12px 0 16px;gap:10px;background:#fff!important;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.g-search-box input{flex:1;border:none!important;outline:none!important;font-size:16px;background:#fff!important;color:#202124!important;-webkit-text-fill-color:#202124!important}
+.g-icon-btn{background:none;border:none;color:#4285F4;font-size:18px;cursor:pointer;padding:4px}
+.g-home{display:flex;flex-direction:column;align-items:center;padding:44px 18px 28px}
+.g-home-top{width:100%;display:flex;justify-content:flex-end;margin-bottom:24px}
+.g-logo{font-size:52px;font-weight:500;margin-bottom:24px;letter-spacing:-1.5px}
+.g-pill-home{width:100%;height:56px;border-radius:28px;background:#eef2fc;display:flex;align-items:center;padding:0 16px;gap:10px}
+.g-pill-home input{flex:1;border:none!important;outline:none!important;background:transparent!important;font-size:16px;color:#202124!important;-webkit-text-fill-color:#202124!important}
+.g-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:16px}
+.g-mode-btn{height:54px;border-radius:27px;border:none;background:#eef2fc;color:#202124;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.g-shortcuts{width:100%;margin-top:24px;background:#f4f6fb;border-radius:22px;padding:18px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
+.g-sc-circle{width:54px;height:54px;border-radius:50%;background:#fff;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#202124;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.g-sc-label{font-size:12px;color:#3c4043;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-tabs{display:flex;gap:22px;overflow-x:auto;padding:10px 16px 0;font-size:14px;color:#5f6368;scrollbar-width:none}
+.g-tabs::-webkit-scrollbar{display:none}
+.g-tab{padding-bottom:10px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+.g-tab.active{color:#202124;font-weight:500;border-bottom-color:#202124}
+.g-loc-bar{padding:9px 16px;font-size:13px;color:#5f6368;border-bottom:8px solid #f1f3f4;display:flex;justify-content:space-between;align-items:center}
+.g-spell-bar{padding:10px 16px 4px;font-size:14px;color:#5f6368}
+.g-spell-link{color:#1a0dab;font-style:italic;font-weight:500;cursor:pointer}
+#g-results{display:none;width:100%;padding-bottom:44px}
+.g-panel{padding:14px 16px;border-bottom:8px solid #f1f3f4}
+.g-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.g-panel-title{font-size:28px;font-weight:500;line-height:1.15}
+.g-panel-sub{font-size:14px;color:#5f6368;margin:5px 0 12px}
+.g-media-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.g-hero-img,.g-side-img{height:320px;object-fit:cover;object-position:top center;border-radius:16px;flex-shrink:0;background:#f1f3f4}
+.g-hero-img{width:74%;min-width:250px}.g-side-img{width:42%;min-width:150px}
+.g-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;border-bottom:8px solid #f1f3f4}
+.g-fact-card{border:1px solid #dadce0;border-radius:16px;padding:12px 14px;background:#fff}
+.g-fact-label{font-size:12px;color:#5f6368;margin-bottom:4px}
+.g-fact-val{font-size:15px;font-weight:500;color:#202124}
+.g-web-result{padding:14px 16px;border-bottom:1px solid #ebebeb}
+.g-web-url{font-size:12px;color:#4d5156;margin-bottom:2px}
+.g-web-title{font-size:18px;color:#1a0dab;margin:3px 0 5px;font-weight:400}
+.g-web-snippet{font-size:14px;color:#4d5156;line-height:1.45}
+.g-images-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:14px 16px}
+.g-images-grid img{width:100%;height:200px;object-fit:cover;object-position:top center;border-radius:12px;background:#f1f3f4}
+#settings-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:10000;color:#fff;overflow-y:auto;padding:20px}
+#settings-modal.open{display:block}
+.set-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:12px;margin-bottom:18px}
+.set-group{background:#1e1e1e;padding:14px;border-radius:12px;margin-bottom:14px}
+.set-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.set-btn{background:#2b2b2b;color:#fff;border:1px solid #444;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer}
+.set-btn.primary{background:#1a73e8;border-color:#1a73e8}.set-btn.danger{background:#d93025;border-color:#d93025}
+select,input[type=text],input[type=range]{background:#2b2b2b;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:6px;font-size:13px}
+.audience-link-box{background:#000;padding:10px;border-radius:8px;font-size:12px;color:#4ade80;word-break:break-all;margin-top:8px}
+</style>
+</head>
+<body>
+<input type="file" id="lock-img-input" accept="image/*" hidden>
+<input type="file" id="menu-img-input" accept="image/*" hidden>
+<input type="file" id="folder-img-input" accept="image/*" multiple hidden>
+<input type="file" id="slate-img-input" accept="image/*" hidden>
+<div id="secret-settings-zone"></div>
+<div id="peek-notification"><div class="notif-icon">G</div><div><div style="font-size:12px;opacity:.7">Google Search</div><div id="peek-text" style="font-size:16px;font-weight:700">No Search</div></div></div>
+<div id="lock-screen" class="screen"><div id="lock-peek-zone"></div><div><div id="lock-clock">12:00</div><div id="lock-date">Monday, December 28</div></div><div id="swipe-up-zone"><div id="swipe-hint-text" style="font-size:12px;opacity:.7">Swipe up to unlock</div><div class="home-bar"></div></div></div>
+<div id="menu-screen" class="screen"><div id="menu-center-swipe-zone"></div><div id="menu-gallery-zone"></div></div>
+<div id="gallery-screen" class="screen">
+<div id="folders-view" style="display:flex;flex-direction:column;width:100%;height:100%"><div class="gallery-header"><button class="btn-back" onclick="goToScreen('menu-screen')">←</button><h2>Gallery</h2><div style="font-size:11px;color:#888">Double-tap to add</div></div><div class="folders-grid" id="folders-grid"></div></div>
+<div id="folder-view"><div class="gallery-header"><button class="btn-back" onclick="closeFolder()">←</button><h2 id="active-folder-title">Folder</h2><div><button class="btn-back" id="delete-selected-btn" style="display:none;color:#f44336" onclick="deleteSelectedPhotos()">🗑</button><button class="btn-back" onclick="triggerFolderUpload()">+</button></div></div><div class="photos-grid" id="photos-grid"></div></div>
+</div>
+<div id="photo-viewer">
+<div class="viewer-header"><button class="btn-back" onclick="closePhotoViewer()">←</button><span id="viewer-title">Photo</span><div style="width:44px;height:32px"></div><div id="stealth-corner-trigger"></div></div>
+<div id="stealth-menu-popover">
+<button class="stealth-item" onclick="toggleSlateLock()"><span>Position Lock</span><span class="stealth-badge locked" id="stealth-lock-badge">LOCKED</span></button>
+<button class="stealth-item" id="stealth-adjust-btn" style="display:none" onclick="openAdjustFromStealth()"><span>Adjust Text</span></button>
+<button class="stealth-item" id="stealth-photo-btn" style="display:none" onclick="changePhotoFromStealth()"><span>Change Photo</span></button>
+<button class="stealth-item danger" onclick="deletePhotoFromStealth()"><span>Delete Photo</span></button>
+</div>
+<div class="viewer-body"><img id="viewer-img" hidden><canvas id="slate-canvas" hidden></canvas></div>
+<div id="slate-edit-bar">
+<div class="edit-row"><label>Style</label><select id="live-style-select" style="flex:1" onchange="updateSlateFromLiveBar()"><optgroup label="Chalk"><option value="board_chalk_tall">Chalk 1: Tall</option><option value="slate_block_chalk">Chalk 2: Block</option><option value="dusty_chalk_sketch">Chalk 3: Dusty</option><option value="pencil_pete_chalk">Chalk 4: Grain</option><option value="thin_chalk_caps">Chalk 5: Thin</option><option value="chalk_architect">Chalk 6: Architect</option><option value="chalk_coming_soon">Chalk 7: Classroom</option><option value="chalk_grace">Chalk 8: Natural</option><option value="chalk_hand">Chalk 9: Note</option><option value="chalk_kalam">Chalk 10: Kalam</option></optgroup><optgroup label="Sketch Pen (10)"><option value="pen_01_patrick">Pen 01: Patrick Hand</option><option value="pen_02_indie">Pen 02: Indie Flower</option><option value="pen_03_shadows">Pen 03: Shadows</option><option value="pen_04_architect">Pen 04: Architect</option><option value="pen_05_coming">Pen 05: Coming Soon</option><option value="pen_06_sue">Pen 06: Sue Ellen</option><option value="pen_07_just_hand">Pen 07: Just Hand</option><option value="pen_08_grace">Pen 08: Grace</option><option value="pen_09_gloria">Pen 09: Gloria</option><option value="pen_10_kalam">Pen 10: Kalam</option></optgroup></select></div>
+<div class="edit-row"><label>Size</label><input type="range" id="live-size-range" min="20" max="130" oninput="updateSlateFromLiveBar()"><span class="edit-val" id="val-size">62</span></div>
+<div class="edit-row"><label>Angle</label><input type="range" id="live-angle-range" min="-45" max="45" oninput="updateSlateFromLiveBar()"><span class="edit-val" id="val-angle">-6°</span></div>
+<div class="edit-row"><label>Opacity</label><input type="range" id="live-opacity-range" min="25" max="100" oninput="updateSlateFromLiveBar()"><span class="edit-val" id="val-opacity">88%</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px"><button class="set-btn" onclick="setSlateLock(true)">Lock & Save</button><button class="set-btn primary" onclick="toggleSlateEditBar(false)">Done</button></div>
+</div>
+</div>
+<div id="google-screen" class="screen">
+<div class="g-home" id="g-home">
+<div class="g-home-top"><div class="g-avatar">M</div></div>
+<div class="g-logo"><span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span></div>
+<div class="g-pill-home"><span>+</span><input id="g-input" placeholder="Search Google or type URL" autocomplete="off"><button class="g-icon-btn" onclick="performFakeSearch()">🎤</button><button class="g-icon-btn" onclick="performFakeSearch()">🔍</button></div>
+<div class="g-mode-row"><button class="g-mode-btn" onclick="performFakeSearch('AI Mode')">✦ AI Mode</button><button class="g-mode-btn" onclick="resetGoogleHome()">🕶 Incognito</button></div>
+<div class="g-shortcuts"><div onclick="performFakeSearch('GitHub')"><div class="g-sc-circle">GH</div><div class="g-sc-label">GitHub</div></div><div onclick="resetGoogleHome()"><div class="g-sc-circle"><span class="g-blue">G</span></div><div class="g-sc-label">Google</div></div><div onclick="performFakeSearch('Gemini')"><div class="g-sc-circle">✦</div><div class="g-sc-label">Gemini</div></div><div onclick="performFakeSearch('Sachin Tendulkar')"><div class="g-sc-circle">S</div><div class="g-sc-label">Sachin</div></div></div>
+</div>
+<div id="g-results"></div>
+</div>
+<div id="settings-modal">
+<div class="set-header"><h3>Mentalist Settings</h3><button class="set-btn danger" onclick="closeSettings()">Close</button></div>
+<div class="set-group">
+<div class="set-row"><span>Lock Bg</span><button class="set-btn" onclick="g('lock-img-input').click()">Choose</button></div>
+<div class="set-row"><span>Menu Bg</span><button class="set-btn" onclick="g('menu-img-input').click()">Choose</button></div>
+<div class="set-row"><span>Slate Photo</span><button class="set-btn primary" onclick="g('slate-img-input').click()">Change</button></div>
+<div class="set-row"><span>Alerts</span><button class="set-btn primary" onclick="requestAlertPermission()">Allow</button></div>
+</div>
+<div class="set-group">
+<div class="set-row"><span>Live Notification</span><button class="set-btn primary" id="toggle-notif-btn" onclick="toggleSetting('notifEnabled')">ON</button></div>
+<div class="set-row"><span>Slate Prediction</span><button class="set-btn primary" id="toggle-slate-btn" onclick="toggleSetting('slateEnabled')">ON</button></div>
+<div class="set-row"><span>Style</span><select id="slate-style-select" onchange="updateSlateStyle()"><optgroup label="Chalk"><option value="board_chalk_tall">Chalk 1: Tall</option><option value="slate_block_chalk">Chalk 2: Block</option><option value="dusty_chalk_sketch">Chalk 3: Dusty</option><option value="pencil_pete_chalk">Chalk 4: Grain</option><option value="thin_chalk_caps">Chalk 5: Thin</option><option value="chalk_architect">Chalk 6: Architect</option><option value="chalk_coming_soon">Chalk 7: Classroom</option><option value="chalk_grace">Chalk 8: Natural</option><option value="chalk_hand">Chalk 9: Note</option><option value="chalk_kalam">Chalk 10: Kalam</option></optgroup><optgroup label="Sketch Pen (10)"><option value="pen_01_patrick">Pen 01: Patrick Hand</option><option value="pen_02_indie">Pen 02: Indie Flower</option><option value="pen_03_shadows">Pen 03: Shadows</option><option value="pen_04_architect">Pen 04: Architect</option><option value="pen_05_coming">Pen 05: Coming Soon</option><option value="pen_06_sue">Pen 06: Sue Ellen</option><option value="pen_07_just_hand">Pen 07: Just Hand</option><option value="pen_08_grace">Pen 08: Grace</option><option value="pen_09_gloria">Pen 09: Gloria</option><option value="pen_10_kalam">Pen 10: Kalam</option></optgroup></select></div>
+<div class="set-row"><span>Opacity</span><input type="range" id="slate-opacity-range" min="25" max="100" value="88" oninput="updateSlateStyle()"></div>
+<div class="set-row"><span>Angle</span><input type="range" id="slate-angle-range" min="-45" max="45" value="-6" oninput="updateSlateStyle()"></div>
+<div class="set-row"><span>Size</span><input type="range" id="slate-size-range" min="20" max="130" value="62" oninput="updateSlateStyle()"></div>
+<div class="set-row"><span>Position Lock</span><button class="set-btn primary" id="toggle-lock-pos-btn" onclick="toggleSlateLock()">LOCKED</button></div>
+<div class="set-row"><span>Reset Slate</span><button class="set-btn danger" onclick="resetPredictionPhoto()">Reset</button></div>
+</div>
+<div class="set-group">
+<div style="font-size:12px;color:#aaa;margin-bottom:6px">Sync Channel ID</div>
+<div style="display:flex;gap:8px"><input id="sync-id-input" style="flex:1" onchange="saveSyncId()"><button class="set-btn primary" onclick="copyAudienceLink()">Copy</button></div>
+<div class="audience-link-box" id="audience-link-display"></div>
+</div>
+</div>
+<script>
+const FIREBASE_DB_URL='https://googly-8f3c4-default-rtdb.asia-southeast1.firebasedatabase.app';
+const PUBLIC_AUDIENCE_BASE='https://kalasamithi.github.io/Googly/';
+const FOLDERS=['camera','photos','screenshot','documents','videos','facebook','whatsapp','Pradiction'];
+const CHALK_STYLES={board_chalk_tall:{font:"'Amatic SC','Patrick Hand',cursive",weight:700,mode:'chalk',grain:.55,strokePass:2,jitter:1.4,uppercase:1},slate_block_chalk:{font:"'Patrick Hand','Gloria Hallelujah',cursive",weight:700,mode:'chalk',grain:.65,strokePass:3,jitter:1.8,uppercase:1},dusty_chalk_sketch:{font:"'Gloria Hallelujah','Indie Flower',cursive",weight:400,mode:'chalk',grain:.85,strokePass:2,jitter:2.3,uppercase:1},pencil_pete_chalk:{font:"'Indie Flower','Kalam',cursive",weight:700,mode:'chalk',grain:.72,strokePass:2,jitter:1.5,uppercase:0},thin_chalk_caps:{font:"'Shadows Into Light','Patrick Hand',cursive",weight:400,mode:'chalk',grain:.42,strokePass:1,jitter:.9,uppercase:1},chalk_architect:{font:"'Architects Daughter','Patrick Hand',cursive",weight:400,mode:'chalk',grain:.6,strokePass:2,jitter:1.2,uppercase:1},chalk_coming_soon:{font:"'Coming Soon','Patrick Hand',cursive",weight:400,mode:'chalk',grain:.52,strokePass:2,jitter:1.1,uppercase:1},chalk_grace:{font:"'Covered By Your Grace','Indie Flower',cursive",weight:400,mode:'chalk',grain:.68,strokePass:2,jitter:1.6,uppercase:1},chalk_hand:{font:"'Just Another Hand','Amatic SC',cursive",weight:400,mode:'chalk',grain:.58,strokePass:2,jitter:1.3,uppercase:1},chalk_kalam:{font:"'Kalam','Patrick Hand',cursive",weight:700,mode:'chalk',grain:.62,strokePass:2,jitter:1.2,uppercase:0},pen_01_patrick:{font:"'Patrick Hand',cursive",weight:400,mode:'ink',grain:.1,strokePass:1,jitter:.35,uppercase:0},pen_02_indie:{font:"'Indie Flower',cursive",weight:400,mode:'ink',grain:.12,strokePass:1,jitter:.4,uppercase:0},pen_03_shadows:{font:"'Shadows Into Light',cursive",weight:400,mode:'ink',grain:.08,strokePass:1,jitter:.3,uppercase:0},pen_04_architect:{font:"'Architects Daughter',cursive",weight:400,mode:'ink',grain:.1,strokePass:1,jitter:.35,uppercase:0},pen_05_coming:{font:"'Coming Soon',cursive",weight:400,mode:'ink',grain:.08,strokePass:1,jitter:.25,uppercase:0},pen_06_sue:{font:"'Sue Ellen Francisco',cursive",weight:400,mode:'ink',grain:.12,strokePass:1,jitter:.45,uppercase:0},pen_07_just_hand:{font:"'Just Another Hand',cursive",weight:400,mode:'ink',grain:.1,strokePass:1,jitter:.35,uppercase:0},pen_08_grace:{font:"'Covered By Your Grace',cursive",weight:400,mode:'ink',grain:.14,strokePass:1,jitter:.5,uppercase:0},pen_09_gloria:{font:"'Gloria Hallelujah',cursive",weight:400,mode:'ink',grain:.12,strokePass:1,jitter:.4,uppercase:0},pen_10_kalam:{font:"'Kalam',cursive",weight:700,mode:'ink',grain:.1,strokePass:1,jitter:.3,uppercase:0}};
+const ALIASES={sachen:'Sachin Tendulkar',sachin:'Sachin Tendulkar',mammutti:'Mammootty',mamooty:'Mammootty',mammootty:'Mammootty',mohanlal:'Mohanlal',lalettan:'Mohanlal',nayanthara:'Nayanthara',nayantara:'Nayanthara',fahadh:'Fahadh Faasil',tovino:'Tovino Thomas',prithviraj:'Prithviraj Sukumaran'};
+const g=id=>document.getElementById(id);
+let currentFolder=null,selectedPhotoIndices=new Set,currentViewingIndex=null,lastPrediction='',lastSeenMessageId='',currentGoogleTab='All',lastSearchPayload=null,sseSource=null,pollTimer=null,isDraggingSlate=0,cachedSlateImg=null,grainPatternCanvas=null,stealthTapCount=0,stealthTapTimer=null,isSlateZoomed=0,searchCache={};
+let settings=JSON.parse(localStorage.getItem('m_settings')||'null')||{notifEnabled:1,slateEnabled:1,slateLocked:1,chalkStyle:'board_chalk_tall',slateAngle:-6,slateX:46,slateY:67,slateSize:62,slateOpacity:88,syncId:'ajayan_mentalism_2026',lockBg:'',menuBg:'',slateBg:''};
+CHALK_STYLES[settings.chalkStyle]||(settings.chalkStyle='board_chalk_tall');
+let galleryData=JSON.parse(localStorage.getItem('m_gallery')||'null')||{};FOLDERS.forEach(f=>galleryData[f]||(galleryData[f]=[]));
+const bc='BroadcastChannel'in window?new BroadcastChannel('mentalism_sync_channel'):null;
+const saveSettings=()=>{try{localStorage.setItem('m_settings',JSON.stringify(settings))}catch(_){}};
+const saveGallery=()=>{try{localStorage.setItem('m_gallery',JSON.stringify(galleryData))}catch(_){}};
+window.addEventListener('DOMContentLoaded',()=>{buildGrainPattern();const p=new URLSearchParams(location.search),ch=p.get('ch');if(ch){settings.syncId=ch.trim();saveSettings()}if(p.get('mode')==='google'){goToScreen('google-screen');g('g-home').style.display='flex';g('g-results').style.display='none'}else{goToScreen('lock-screen');applyBackgrounds();updateClock();setInterval(updateClock,1e3);startSyncEngine();renderFolders()}initSettingsUI();setupCanvasDragging();setupStealthCornerTrigger();g('g-input').addEventListener('keydown',e=>{if(e.key==='Enter')performFakeSearch()});if(bc)bc.onmessage=e=>{if(e.data&&e.data.ch===settings.syncId&&e.data.query)handleIncomingPrediction(e.data.query,e.data.id||String(Date.now()))};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&p.get('mode')!=='google')pollPredictionsOnce()});setupFileInputs()});
+function buildGrainPattern(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),m=x.createImageData(180,180),d=m.data;for(let i=0;i<d.length;i+=4){const r=Math.random();d[i]=d[i+1]=d[i+2]=255;d[i+3]=r>.52?Math.floor(520*(r-.52)):0}x.putImageData(m,0,0);grainPatternCanvas=c}
+function goToScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));if(g(id))g(id).classList.add('active')}
+function updateClock(){const n=new Date,h=n.getHours()%12||12,m=String(n.getMinutes()).padStart(2,'0');g('lock-clock').textContent=`${h}:${m}`;g('lock-date').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+let sy=0,my=0;g('swipe-up-zone').addEventListener('touchstart',e=>sy=e.touches[0].clientY);g('swipe-up-zone').addEventListener('touchend',e=>{if(sy-e.changedTouches[0].clientY>40)goToScreen('menu-screen')});g('menu-center-swipe-zone').addEventListener('touchstart',e=>my=e.touches[0].clientY);g('menu-center-swipe-zone').addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].clientY-my)>50)goToScreen('lock-screen')});
+function addLongPress(el,ms,cb){let t;const s=()=>t=setTimeout(cb,ms),c=()=>clearTimeout(t);['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,s));['touchend','touchmove','mouseup'].forEach(ev=>el.addEventListener(ev,c))}
+addLongPress(g('menu-gallery-zone'),600,()=>{renderFolders();goToScreen('gallery-screen')});addLongPress(g('lock-peek-zone'),600,()=>{if(settings.notifEnabled)showPeekNotification(lastPrediction||'No Search')});
+let taps=0,tapTimer=null;g('secret-settings-zone').addEventListener('click',()=>{taps++;clearTimeout(tapTimer);if(taps===3){taps=0;openSettings()}else tapTimer=setTimeout(()=>taps=0,500)});
+const getFirebaseChannelUrl=()=>`${FIREBASE_DB_URL}/predictions/${encodeURIComponent(settings.syncId||'ajayan_mentalism_2026')}.json`;
+function startSyncEngine(){if(sseSource)sseSource.close();if(pollTimer)clearInterval(pollTimer);try{sseSource=new EventSource(getFirebaseChannelUrl(),{withCredentials:false});const o=e=>{try{const d=JSON.parse(e.data||'{}').data;if(d&&d.query)handleIncomingPrediction(d.query,d.id||String(d.updatedAt||Date.now()))}catch(_){}};sseSource.addEventListener('put',o);sseSource.addEventListener('patch',o)}catch(_){}pollPredictionsOnce();pollTimer=setInterval(pollPredictionsOnce,800)}
+async function pollPredictionsOnce(){try{const r=await fetch(getFirebaseChannelUrl(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&d.query)handleIncomingPrediction(d.query,d.id||String(d.updatedAt||''))}catch(_){}}
+function handleIncomingPrediction(t,id){const c=String(t||'').trim();if(!c)return;const k=String(id||`${c}-${Date.now()}`);if(k===lastSeenMessageId&&c===lastPrediction)return;lastSeenMessageId=k;lastPrediction=c;if(settings.notifEnabled){triggerSystemNotification(c);showPeekNotification(c)}if(settings.slateEnabled&&settings.slateBg)drawSlateImage()}
+function requestAlertPermission(){if(!('Notification'in window))return alert('Not supported');Notification.requestPermission().then(p=>alert(p))}
+function triggerSystemNotification(t){if('Notification'in window&&Notification.permission==='granted')new Notification('Google Search',{body:t,tag:'mentalism-live',renotify:true})}
+function showPeekNotification(t){g('peek-text').textContent=t;const b=g('peek-notification');b.classList.add('show');clearTimeout(window.__pt);window.__pt=setTimeout(()=>b.classList.remove('show'),4e3)}
+function applyBackgrounds(){const ls=g('lock-screen'),ms=g('menu-screen');ls.style.backgroundImage=settings.lockBg?`url(${settings.lockBg})`:'';ls.classList.toggle('has-bg',!!settings.lockBg);ms.style.backgroundImage=settings.menuBg?`url(${settings.menuBg})`:''}
+function getAudienceLink(){const base=(location.protocol==='content:'||location.protocol==='file:')?PUBLIC_AUDIENCE_BASE:`${location.origin}${location.pathname}`;return`${base}?mode=google&ch=${encodeURIComponent(settings.syncId)}`}
+function initSettingsUI(){g('sync-id-input').value=settings.syncId;g('slate-style-select').value=settings.chalkStyle;g('slate-angle-range').value=settings.slateAngle;g('slate-size-range').value=settings.slateSize;g('slate-opacity-range').value=settings.slateOpacity;syncLiveBarUI();updateToggleButtons();updateLockUI();g('audience-link-display').textContent=getAudienceLink()}
+function syncLiveBarUI(){g('live-style-select').value=settings.chalkStyle;g('live-size-range').value=settings.slateSize;g('live-angle-range').value=settings.slateAngle;g('live-opacity-range').value=settings.slateOpacity;g('val-size').textContent=settings.slateSize;g('val-angle').textContent=`${settings.slateAngle}°`;g('val-opacity').textContent=`${settings.slateOpacity}%`}
+function toggleSlateEditBar(f){const b=g('slate-edit-bar'),n=typeof f==='boolean'?f:!b.classList.contains('open');b.classList.toggle('open',n);if(n)syncLiveBarUI()}
+function updateSlateFromLiveBar(){settings.chalkStyle=g('live-style-select').value;settings.slateSize=+g('live-size-range').value;settings.slateAngle=+g('live-angle-range').value;settings.slateOpacity=+g('live-opacity-range').value;saveSettings();initSettingsUI();drawSlateImage()}
+function updateToggleButtons(){const n=g('toggle-notif-btn'),s=g('toggle-slate-btn');n.textContent=settings.notifEnabled?'ON':'OFF';n.className='set-btn '+(settings.notifEnabled?'primary':'danger');s.textContent=settings.slateEnabled?'ON':'OFF';s.className='set-btn '+(settings.slateEnabled?'primary':'danger')}
+function updateLockUI(){const l=!!settings.slateLocked,b=g('stealth-lock-badge'),sb=g('toggle-lock-pos-btn'),c=g('slate-canvas');if(b){b.textContent=l?'LOCKED':'UNLOCKED';b.className='stealth-badge'+(l?' locked':'')}if(sb){sb.textContent=l?'LOCKED':'UNLOCKED';sb.className='set-btn '+(l?'primary':'danger')}if(c){c.classList.toggle('locked',l);c.classList.toggle('unlocked',!l)}}
+function setSlateLock(l){settings.slateLocked=!!l;saveSettings();updateLockUI();if(l)toggleSlateEditBar(false);closeStealthMenu()}
+const toggleSlateLock=()=>setSlateLock(!settings.slateLocked);
+function toggleSetting(k){settings[k]=!settings[k];saveSettings();updateToggleButtons()}
+function updateSlateStyle(){settings.chalkStyle=g('slate-style-select').value;settings.slateOpacity=+g('slate-opacity-range').value;settings.slateAngle=+g('slate-angle-range').value;settings.slateSize=+g('slate-size-range').value;saveSettings();syncLiveBarUI();if(!g('slate-canvas').hidden)drawSlateImage()}
+function saveSyncId(){const v=g('sync-id-input').value.trim();if(v){settings.syncId=v;saveSettings();initSettingsUI();startSyncEngine()}}
+function copyAudienceLink(){const l=getAudienceLink();navigator.clipboard?navigator.clipboard.writeText(l).then(()=>alert('Copied!')):prompt('Copy:',l)}
+const openSettings=()=>{initSettingsUI();g('settings-modal').classList.add('open')};
+const closeSettings=()=>g('settings-modal').classList.remove('open');
+function resetPredictionPhoto(){settings.slateBg='';cachedSlateImg=null;saveSettings();alert('Reset')}
+function setupStealthCornerTrigger(){g('stealth-corner-trigger').addEventListener('click',e=>{e.stopPropagation();stealthTapCount++;clearTimeout(stealthTapTimer);if(stealthTapCount>=3){stealthTapCount=0;g('stealth-menu-popover').classList.toggle('open')}else stealthTapTimer=setTimeout(()=>stealthTapCount=0,520)})}
+const closeStealthMenu=()=>g('stealth-menu-popover').classList.remove('open');
+function openAdjustFromStealth(){closeStealthMenu();setSlateLock(false);toggleSlateEditBar(true)}
+function changePhotoFromStealth(){closeStealthMenu();g('slate-img-input').click()}
+function deletePhotoFromStealth(){closeStealthMenu();deleteCurrentPhoto()}
+function setupFileInputs(){readFileAsDataURL('lock-img-input',u=>{settings.lockBg=u;saveSettings();applyBackgrounds()});readFileAsDataURL('menu-img-input',u=>{settings.menuBg=u;saveSettings();applyBackgrounds()});readFileAsDataURL('slate-img-input',u=>{settings.slateBg=u;cachedSlateImg=null;saveSettings();if(!galleryData.Pradiction.includes(u))galleryData.Pradiction.unshift(u);saveGallery();if(currentFolder==='Pradiction')renderPhotos();drawSlateImage()});g('folder-img-input').addEventListener('change',async e=>{const fs=Array.from(e.target.files||[]);if(!fs.length||!currentFolder)return;for(const f of fs){const u=await fileToDataURL(f);galleryData[currentFolder].unshift(u);if(currentFolder==='Pradiction'&&!settings.slateBg){settings.slateBg=u;cachedSlateImg=null}}saveSettings();saveGallery();renderPhotos();renderFolders();e.target.value=''})}
+function readFileAsDataURL(id,cb){g(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){cb(await fileToDataURL(f));e.target.value=''}})}
+const fileToDataURL=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)});
+function renderFolders(){const d=g('folders-grid');d.innerHTML='';FOLDERS.forEach(f=>{const l=galleryData[f]||[],t=l[0]||(f==='Pradiction'?settings.slateBg:''),c=document.createElement('div');c.className='folder-card';c.innerHTML=`<div class="folder-thumb" style="${t?`background-image:url(${t})`:''}">${t?'':'📁'}</div><div class="folder-info"><span>${f}</span><span>${l.length}</span></div>`;c.addEventListener('click',()=>openFolder(f));let lt=0;c.addEventListener('touchend',()=>{const n=Date.now();if(n-lt<350){currentFolder=f;triggerFolderUpload()}lt=n});d.appendChild(c)})}
+function openFolder(f){currentFolder=f;selectedPhotoIndices.clear();g('folders-view').style.display='none';g('folder-view').style.display='flex';g('active-folder-title').textContent=f;renderPhotos()}
+function closeFolder(){currentFolder=null;selectedPhotoIndices.clear();g('folder-view').style.display='none';g('folders-view').style.display='flex';renderFolders()}
+const triggerFolderUpload=()=>g('folder-img-input').click();
+function renderPhotos(){const d=g('photos-grid');d.innerHTML='';(galleryData[currentFolder]||[]).forEach((s,i)=>{const el=document.createElement('div');el.className='photo-item';el.style.backgroundImage=`url(${s})`;el.addEventListener('click',()=>openPhotoViewer(i));d.appendChild(el)});g('delete-selected-btn').style.display=selectedPhotoIndices.size?'inline-block':'none'}
+function deleteSelectedPhotos(){if(!currentFolder)return;galleryData[currentFolder]=(galleryData[currentFolder]||[]).filter((_,i)=>!selectedPhotoIndices.has(i));selectedPhotoIndices.clear();saveGallery();renderPhotos()}
+function openPhotoViewer(i){currentViewingIndex=i;isSlateZoomed=0;const v=g('photo-viewer'),im=g('viewer-img'),c=g('slate-canvas'),s=currentFolder==='Pradiction';closeStealthMenu();toggleSlateEditBar(false);v.style.display='flex';g('viewer-title').textContent='Photo';g('stealth-adjust-btn').style.display=s?'flex':'none';g('stealth-photo-btn').style.display=s?'flex':'none';if(s){im.hidden=1;c.hidden=0;c.classList.remove('zoomed');if(!settings.slateBg&&galleryData.Pradiction[i]){settings.slateBg=galleryData.Pradiction[i];cachedSlateImg=null}updateLockUI();drawSlateImage()}else{c.hidden=1;im.hidden=0;im.src=(galleryData[currentFolder]||[])[i]||''}}
+function closePhotoViewer(){closeStealthMenu();toggleSlateEditBar(false);isSlateZoomed=0;g('slate-canvas').classList.remove('zoomed');g('photo-viewer').style.display='none'}
+function deleteCurrentPhoto(){if(currentFolder&&currentViewingIndex!==null){galleryData[currentFolder].splice(currentViewingIndex,1);saveGallery();closePhotoViewer();renderPhotos()}}
+function setupCanvasDragging(){const c=g('slate-canvas'),gp=e=>{const r=c.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)/r.width*100,y:(p.clientY-r.top)/r.height*100}},s=e=>{if(c.hidden)return;if(settings.slateLocked){isSlateZoomed=!isSlateZoomed;c.classList.toggle('zoomed',isSlateZoomed);return}isDraggingSlate=1;const p=gp(e);settings.slateX=Math.max(5,Math.min(95,p.x));settings.slateY=Math.max(5,Math.min(95,p.y));drawSlateImage()},m=e=>{if(!isDraggingSlate||settings.slateLocked)return;e.preventDefault();const p=gp(e);settings.slateX=Math.max(5,Math.min(95,p.x));settings.slateY=Math.max(5,Math.min(95,p.y));drawSlateImage()},end=()=>{if(isDraggingSlate){isDraggingSlate=0;saveSettings()}};c.addEventListener('touchstart',s,{passive:false});c.addEventListener('touchmove',m,{passive:false});c.addEventListener('touchend',end);c.addEventListener('mousedown',s);window.addEventListener('mousemove',m);window.addEventListener('mouseup',end)}
+function drawSlateImage(){const c=g('slate-canvas'),src=settings.slateBg||(galleryData.Pradiction||[])[0];if(!c||!src)return;const r=im=>{c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0);const st=CHALK_STYLES[settings.chalkStyle]||CHALK_STYLES.board_chalk_tall;let t=lastPrediction||'ABC';if(st.uppercase)t=t.toUpperCase();const px=c.width*(settings.slateX/100),py=c.height*(settings.slateY/100),al=Math.max(.2,Math.min(1,(settings.slateOpacity||88)/100)),fs=Math.max(18,settings.slateSize*(c.width/500)),mk=document.createElement('canvas');mk.width=c.width;mk.height=c.height;const mx=mk.getContext('2d');mx.save();mx.translate(px,py);mx.rotate(settings.slateAngle*Math.PI/180);mx.font=`${st.weight} ${fs}px ${st.font}`;mx.textAlign='center';mx.textBaseline='middle';for(let i=0;i<st.strokePass;i++){mx.fillStyle=st.mode==='ink'?'rgba(20,22,26,.9)':'rgba(248,248,244,.88)';mx.fillText(t,(Math.random()-.5)*st.jitter,(Math.random()-.5)*st.jitter)}if(st.mode==='chalk'&&grainPatternCanvas){mx.globalCompositeOperation='source-atop';const p=mx.createPattern(grainPatternCanvas,'repeat');if(p){mx.globalAlpha=st.grain;mx.fillStyle=p;mx.fillRect(-c.width,-c.height,3*c.width,3*c.height)}}mx.restore();x.save();x.globalAlpha=al;x.globalCompositeOperation=st.mode==='ink'?'multiply':'source-over';if(st.mode!=='ink'){x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.max(2,.06*fs)}x.drawImage(mk,0,0);x.restore()};if(cachedSlateImg&&cachedSlateImg.datasetSrc===src)r(cachedSlateImg);else{const im=new Image;im.onload=()=>{im.datasetSrc=src;cachedSlateImg=im;r(im)};im.src=src}}
+function resetGoogleHome(){g('g-results').style.display='none';g('g-home').style.display='flex';g('g-input').value=''}
+function setGoogleTab(t){currentGoogleTab=t;if(lastSearchPayload)renderGooglePayload(lastSearchPayload)}
+function extractAge(extract){const m=(extract||'').match(/born\s+\d+\s+[A-Za-z]+\s+(\d{4})/);if(!m)return'';const age=new Date().getFullYear()-+m[1];return(age>0&&age<120)?`${age} years`:''}
+async function fetchWikiImagesForTitle(title,signal){const imgs=[];try{const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages|images&piprop=thumbnail|original&pithumbsize=800&imlimit=8&format=json&origin=*`,{signal});if(!r.ok)return imgs;const d=await r.json(),pages=Object.values(d?.query?.pages||{});const p=pages[0];if(p?.thumbnail?.source)imgs.push(p.thumbnail.source);if(p?.originalimage?.source&&!imgs.includes(p.originalimage.source))imgs.push(p.originalimage.source);const fileTitles=(p?.images||[]).map(x=>x.title).filter(t=>/\.(jpe?g|png|webp)$/i.test(t)&&!/icon|logo|flag|map|commons-logo|edit|symbol/i.test(t)).slice(0,4);if(fileTitles.length){const ir=await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(fileTitles.join('|'))}&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`,{signal});if(ir.ok){const id=await ir.json();Object.values(id?.query?.pages||{}).forEach(pg=>{const u=pg?.imageinfo?.[0]?.thumburl||pg?.imageinfo?.[0]?.url;if(u&&!imgs.includes(u))imgs.push(u)})}}}catch(_){}return imgs.slice(0,6)}
+async function performFakeSearch(lv){const q=(typeof lv==='string'?lv:g('g-input').value||'').trim();if(!q)return;const id=`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,ua=Date.now(),ch=settings.syncId||'ajayan_mentalism_2026';bc&&bc.postMessage({ch,query:q,id});fetch(getFirebaseChannelUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,id,updatedAt:ua})}).catch(()=>{});const key=q.toLowerCase(),aliased=ALIASES[key]||q;g('g-home').style.display='none';g('g-results').style.display='block';if(searchCache[key]){lastSearchPayload=searchCache[key];renderGooglePayload(lastSearchPayload);return}lastSearchPayload={query:q,title:aliased,corrected:aliased.toLowerCase()!==key,summary:{description:'Searching...',extract:''},images:[],webResults:[],age:''};renderGooglePayload(lastSearchPayload);const ctrl=new AbortController,timer=setTimeout(()=>ctrl.abort(),3200);let bestTitle=aliased;try{const op=await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(aliased)}&limit=1&format=json&origin=*`,{signal:ctrl.signal}).then(r=>r.ok?r.json():null);if(op&&op[1]&&op[1][0])bestTitle=op[1][0]}catch(_){}const enc=encodeURIComponent(bestTitle);const[sumRes,srchRes,imgRes]=await Promise.allSettled([fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${enc}`,{signal:ctrl.signal}).then(r=>r.ok?r.json():null),fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc}&srlimit=6&format=json&origin=*`,{signal:ctrl.signal}).then(r=>r.ok?r.json():null),fetchWikiImagesForTitle(bestTitle,ctrl.signal)]);clearTimeout(timer);const sm=sumRes.status==='fulfilled'?sumRes.value:null,title=(sm&&sm.type!=='disambiguation'&&sm.title)?sm.title:bestTitle,imgs=imgRes.status==='fulfilled'?[...imgRes.value]:[];if(sm?.thumbnail?.source&&!imgs.includes(sm.thumbnail.source))imgs.unshift(sm.thumbnail.source);const wr=srchRes.status==='fulfilled'?(srchRes.value?.query?.search||[]).map(x=>({title:x.title,url:`https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g,'_'))}`,snippet:(x.snippet||'').replace(/<[^>]+>/g,'')})):[];const payload={query:q,title,corrected:title.toLowerCase()!==key,summary:sm,images:imgs,webResults:wr,age:extractAge(sm?.extract||'')};searchCache[key]=payload;lastSearchPayload=payload;renderGooglePayload(payload)}
+function renderGooglePayload(p){const rb=g('g-results'),tabs=['All','Images','News','Videos'],th=tabs.map(t=>`<div class="g-tab ${currentGoogleTab===t?'active':''}" onclick="setGoogleTab('${t}')">${t}</div>`).join(''),sh=p.corrected?`<div class="g-spell-bar">Showing results for <span class="g-spell-link" onclick="performFakeSearch('${p.title.replace(/'/g,"\\'")}')">${p.title}</span></div>`:'';let bh='';if(currentGoogleTab==='Images')bh=`<div class="g-images-grid">${(p.images||[]).map(u=>`<img src="${u}" loading="lazy" onerror="this.remove()">`).join('')||'<div style="padding:16px">No images found.</div>'}</div>`;else{const hr=p.images?.[0]?`<img class="g-hero-img" src="${p.images[0]}" onerror="this.remove()">`:'',sd=(p.images||[]).slice(1,4).map(u=>`<img class="g-side-img" src="${u}" onerror="this.remove()">`).join(''),ds=p.summary?.description||'Overview',ex=p.summary?.extract||'',facts=(p.age||ds)?`<div class="g-facts-grid">${p.age?`<div class="g-fact-card"><div class="g-fact-label">Age</div><div class="g-fact-val">${p.age}</div></div>`:''}<div class="g-fact-card"><div class="g-fact-label">Overview</div><div class="g-fact-val">${ds}</div></div></div>`:'';bh=`<div class="g-panel"><div class="g-panel-head"><div><div class="g-panel-title">${p.title}</div><div class="g-panel-sub">${ds}</div></div><div style="font-size:20px;color:#5f6368">⋮</div></div>${hr||sd?`<div class="g-media-strip">${hr}${sd}</div>`:''}${ex?`<div style="margin-top:12px;font-size:14px;color:#3c4043;line-height:1.55">${ex}</div>`:''}</div>${facts}`+(p.webResults||[]).map(w=>`<div class="g-web-result"><div class="g-web-url">${w.url}</div><div class="g-web-title">${w.title}</div><div class="g-web-snippet">${w.snippet}</div></div>`).join('')}rb.innerHTML=`<div class="g-topbar"><div class="g-logo-row"><div class="g-logo-sm" onclick="resetGoogleHome()"><span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span></div><div class="g-avatar">M</div></div><div class="g-search-box"><span>🔍</span><input id="g-live-in" value="${p.query.replace(/"/g,'&quot;')}" onkeydown="if(event.key==='Enter')performFakeSearch(this.value)"><button class="g-icon-btn" onclick="performFakeSearch(g('g-live-in').value)">🎤</button></div><div class="g-tabs">${th}</div></div><div class="g-loc-bar"><span>📍 Muthukulam, Keralam · <b>Choose area</b></span><span>⋮</span></div>${sh}${bh}`}
+</script>
+</body>
+</html>
